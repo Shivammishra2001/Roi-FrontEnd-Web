@@ -3476,3 +3476,111 @@ p.case-content-text{
         margin-top: 28px;
     }
 }
+
+/* ===== Blog post FAQs (app/blog/BlogDetail/BlogFaqSection.jsx) ===== */
+.blog-faq-section {
+    margin-top: 48px;
+    padding-top: 40px;
+    border-top: 1px solid #e6e6e3;
+}
+.case-content-area-box .blog-faq-heading {
+    margin: 0 0 20px;
+}
+.blog-faq-list {
+    border-top: 1px solid #e6e6e3;
+}
+.blog-faq-item {
+    border-bottom: 1px solid #e6e6e3;
+}
+.blog-faq-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 0;
+    cursor: pointer;
+    list-style: none;
+    color: #171717;
+    font-family: var(--font-inter), sans-serif;
+    font-weight: 600;
+    font-size: clamp(17px, 1.35vw, 20px);
+    line-height: 1.45;
+}
+.blog-faq-question::-webkit-details-marker {
+    display: none;
+}
+.blog-faq-question:hover {
+    color: #c33204;
+}
+.blog-faq-question:focus-visible {
+    outline: 2px solid #c33204;
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+/* Plus that turns into a minus when open. */
+.blog-faq-icon {
+    position: relative;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #d6d6d2;
+    border-radius: 50%;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.blog-faq-icon::before,
+.blog-faq-icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 1.5px;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+    transition: transform 0.2s ease;
+}
+.blog-faq-icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+}
+.blog-faq-item[open] .blog-faq-icon {
+    border-color: #c33204;
+    background: #c33204;
+    color: #fff;
+}
+.blog-faq-item[open] .blog-faq-icon::after {
+    transform: translate(-50%, -50%) rotate(0deg);
+}
+.blog-faq-answer {
+    padding: 0 52px 20px 0;
+}
+.blog-faq-answer p {
+    margin: 0 0 12px;
+    color: #000;
+    font-family: var(--font-inter), sans-serif;
+    font-weight: 300;
+    font-size: clamp(16px, 1.25vw, 18px);
+    line-height: 1.65;
+    white-space: pre-line;
+}
+.blog-faq-answer p:last-child {
+    margin-bottom: 0;
+}
+@media (max-width: 575px) {
+    .blog-faq-section {
+        margin-top: 36px;
+        padding-top: 28px;
+    }
+    .blog-faq-question {
+        padding: 18px 0;
+    }
+    .blog-faq-answer {
+        padding-right: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .blog-faq-icon,
+    .blog-faq-icon::before,
+    .blog-faq-icon::after {
+        transition: none;
+    }
+}

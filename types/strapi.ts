@@ -339,6 +339,12 @@ export interface CtaBanner {
 }
 
 /** GET /api/blog-posts/slug/:slug */
+export interface BlogFaq {
+  question: string;
+  /** Plain text; blank lines separate paragraphs. */
+  answer: string;
+}
+
 export interface BlogPostDetail {
   post: {
     id: string;
@@ -354,6 +360,8 @@ export interface BlogPostDetail {
     excerpt: string | null;
     content: string | null;
     coverImage: Media | null;
+    /** Repeatable shared.faq-item; [] when the post has none. */
+    faqs?: BlogFaq[] | null;
     seo: Seo | null;
   };
   related: BlogPost[];

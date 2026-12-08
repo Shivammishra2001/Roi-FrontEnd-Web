@@ -3,10 +3,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatDate, blogCategoryName } from "../../../lib/format";
 import { toArticleHtml } from "../../../lib/blogContent";
+import BlogFaqSection from "./BlogFaqSection";
 
 const EMPTY_FORM = { fullName: "", phone: "", email: "", message: "", website: "" };
 
-const BlogIntroSection = ({ currentBlog, dateLabel, categoryLabel }) => {
+const BlogIntroSection = ({ currentBlog, dateLabel, categoryLabel, faqs = [] }) => {
     const router = useRouter();
     const [formData, setFormData] = useState(EMPTY_FORM);
     const [submitting, setSubmitting] = useState(false);
@@ -193,6 +194,7 @@ const BlogIntroSection = ({ currentBlog, dateLabel, categoryLabel }) => {
                                 ) : (
                                     <p className="case-content-text">No content available.</p>
                                 )}
+                                <BlogFaqSection faqs={faqs} />
                             </div>
                         </div>
                     </div>
