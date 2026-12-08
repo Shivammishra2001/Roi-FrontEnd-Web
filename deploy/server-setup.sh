@@ -17,9 +17,9 @@ set -Eeuo pipefail
 trap 'echo "!! failed at line $LINENO: $BASH_COMMAND" >&2' ERR
 
 # ----------------------------------------------------------------------------
-# Configuration (override with env vars:  sudo PUBLIC_HOST=example.com bash ...)
+# Configuration (override with env vars:  sudo SERVER_IP=<ip> bash ... or PUBLIC_HOST=example.com)
 # ----------------------------------------------------------------------------
-PUBLIC_HOST="${PUBLIC_HOST:-103.25.128.182}"   # IP or domain browsers use
+PUBLIC_HOST="${PUBLIC_HOST:-${SERVER_IP:?set SERVER_IP (or PUBLIC_HOST) to the server IP or domain}}"   # IP or domain browsers use
 SCHEME="${SCHEME:-http}"                         # switch to https after certbot
 # SSH port defaults to the one sshd is listening on, so the firewall never locks you out.
 SSH_PORT="${SSH_PORT:-$(sshd -T 2>/dev/null | awk '/^port /{print $2; exit}')}"

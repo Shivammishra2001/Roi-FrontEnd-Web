@@ -44,3 +44,9 @@ backups/
 # Runtime uploads (keep the folder, drop its contents)
 public/uploads/*
 !public/uploads/.gitkeep
+# Backups / dumps / compressed archives (audit 2026-12-08)
+*.bak
+*.sql.gz
+*.tgz
+*.gz
+*.dump

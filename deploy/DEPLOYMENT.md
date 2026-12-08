@@ -6,11 +6,11 @@ Next.js 16 frontend + Strapi 5.52 CMS on one Linux host (Ubuntu 22.04/24.04), be
 
 | Item | Value |
 |---|---|
-| Host | `103.25.128.182`, SSH on a custom port (`$SSH_PORT`), sudo user `$DEPLOY_USER` (kept out of this public repo) |
+| Host | `<SERVER_IP>`, SSH on a custom port (`$SSH_PORT`), sudo user `$DEPLOY_USER` (kept out of this public repo) |
 | Frontend | `/var/www/roi-frontend`, Next.js on `127.0.0.1:3000`, PM2 `roi-frontend` |
 | Backend | `/var/www/roi-backend`, Strapi on `127.0.0.1:1337`, PM2 `roi-backend` |
 | Database | PostgreSQL (local only) `roi_strapi` / `roi_strapi`. MySQL is supported via `DB_ENGINE=mysql` |
-| Public | `http://103.25.128.182/` (site) and `http://103.25.128.182/admin` (CMS) |
+| Public | `http://<SERVER_IP>/` (site) and `http://<SERVER_IP>/admin` (CMS) |
 
 Commands below use `$SSH_PORT` and `$DEPLOY_USER`. Set them once per shell with the real values, which are deliberately not stored in this public repo. In PowerShell: `$SSH_PORT="<port>"; $DEPLOY_USER="<user>"`. In bash: `SSH_PORT=<port> DEPLOY_USER=<user>`.
 
@@ -26,14 +26,14 @@ Files in this folder:
 ## 0. Lock down SSH (from Windows PowerShell)
 
 ```powershell
-ssh -p $SSH_PORT $DEPLOY_USER@103.25.128.182          # log in once with the current password
+ssh -p $SSH_PORT $DEPLOY_USER@<SERVER_IP>          # log in once with the current password
 passwd                                       # on the server: set a NEW password
 exit
 
 # Back on Windows: create a key and install it
 ssh-keygen -t ed25519 -C "roi-deploy"
-type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh -p $SSH_PORT $DEPLOY_USER@103.25.128.182 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
-ssh -p $SSH_PORT $DEPLOY_USER@103.25.128.182          # should now log in without a password
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh -p $SSH_PORT $DEPLOY_USER@<SERVER_IP> "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+ssh -p $SSH_PORT $DEPLOY_USER@<SERVER_IP>          # should now log in without a password
 ```
 
 Once key login works, disable password logins on the server:
@@ -83,7 +83,7 @@ cd C:\Users\Omveer\Downloads\Roi-BackEnd-Web-main
 tar -czf roi-backend.tar.gz --exclude=node_modules --exclude=dist --exclude=.cache `
     --exclude=.tmp --exclude=.env --exclude=.git --exclude=*.stackdump `
     -C Roi-BackEnd-Web-main .
-scp -P $SSH_PORT roi-backend.tar.gz $DEPLOY_USER@103.25.128.182:/tmp/
+scp -P $SSH_PORT roi-backend.tar.gz $DEPLOY_USER@<SERVER_IP>:/tmp/
 ```
 
 Note that `scp` takes a capital `-P` for the port, while `ssh` takes a lowercase `-p`. Your user can't write to `/var/www` directly, so the archive goes to `/tmp` first. Then on the server:
@@ -104,18 +104,18 @@ When you run the script in step 2, pass `BACKEND_REPO=""` so it uses the uploade
 ```powershell
 # From the frontend repo on Windows
 cd "C:\Users\Omveer\Downloads\roimantra 3\roimantra"
-scp -P $SSH_PORT deploy/server-setup.sh deploy/nginx-roi.conf $DEPLOY_USER@103.25.128.182:~/
-ssh -p $SSH_PORT $DEPLOY_USER@103.25.128.182
+scp -P $SSH_PORT deploy/server-setup.sh deploy/nginx-roi.conf $DEPLOY_USER@<SERVER_IP>:~/
+ssh -p $SSH_PORT $DEPLOY_USER@<SERVER_IP>
 ```
 
 ```bash
-sudo bash ~/server-setup.sh                     # all phases (Option A)
-sudo BACKEND_REPO="" bash ~/server-setup.sh     # Option B (scp upload)
-sudo DB_ENGINE=mysql bash ~/server-setup.sh     # MySQL instead of PostgreSQL
-sudo bash ~/server-setup.sh nginx verify        # re-run only some phases
+sudo SERVER_IP=<SERVER_IP> bash ~/server-setup.sh                     # all phases (Option A)
+sudo SERVER_IP=<SERVER_IP> BACKEND_REPO="" bash ~/server-setup.sh     # Option B (scp upload)
+sudo SERVER_IP=<SERVER_IP> DB_ENGINE=mysql bash ~/server-setup.sh     # MySQL instead of PostgreSQL
+sudo SERVER_IP=<SERVER_IP> bash ~/server-setup.sh nginx verify        # re-run only some phases
 ```
 
-Then **open `http://103.25.128.182/admin` right away and create the super-admin.** Until you do, anyone who reaches that page first can claim the account.
+Then **open `http://<SERVER_IP>/admin` right away and create the super-admin.** Until you do, anyone who reaches that page first can claim the account.
 
 ### What each phase does
 
@@ -136,8 +136,8 @@ Then **open `http://103.25.128.182/admin` right away and create the super-admin.
 NODE_ENV=production
 HOST=127.0.0.1                 # Strapi is reachable only through Nginx
 PORT=1337                      # the repo default is 1338; this overrides it
-PUBLIC_URL=http://103.25.128.182
-CORS_ORIGINS=http://103.25.128.182
+PUBLIC_URL=http://<SERVER_IP>
+CORS_ORIGINS=http://<SERVER_IP>
 APP_KEYS=<4 × random base64>
 API_TOKEN_SALT=<random>   ADMIN_JWT_SECRET=<random>   TRANSFER_TOKEN_SALT=<random>
 JWT_SECRET=<random>       ENCRYPTION_KEY=<random>
@@ -170,7 +170,7 @@ pm2 startup systemd -u $USER --hp $HOME && pm2 save
 Every page (home, about, contact, blog, blog posts) and the header, footer and loader are rendered **per request** from Strapi (`lib/strapi.ts`, `dynamic = "force-dynamic"`). A published CMS edit shows up on the next page load, with no rebuild and no webhook. The exception is case studies, which are temporarily static (`components/CaseStudies/data/caseStudiesData.js`) until the redesigned case-study schema is in Strapi.
 
 - `STRAPI_URL` is the server-side base, e.g. `http://127.0.0.1:1338`.
-- `NEXT_PUBLIC_STRAPI_URL` is the browser base used by the contact form, e.g. `http://103.25.128.182`.
+- `NEXT_PUBLIC_STRAPI_URL` is the browser base used by the contact form, e.g. `http://<SERVER_IP>`.
 - Put both in `.env.production.local`. It's gitignored, so it survives `git reset --hard`.
 - The contact form POSTs `{ fullName, phone, budget, service, message }` to `/api/contact-submissions`. Strapi requires `fullName`, `message`, and a phone or an email.
 - CMS copy changes from the localhost design pass are applied with `npm run sync:localhost` in the backend (`-- --dry-run` to preview).
@@ -193,7 +193,7 @@ The config also sets `client_max_body_size 100M`, 300 s timeouts for large uploa
 
 ### HTTPS (strongly recommended)
 
-Let's Encrypt can't issue a certificate for a bare IP, so you need a domain first. Point an A record at `103.25.128.182`, then run:
+Let's Encrypt can't issue a certificate for a bare IP, so you need a domain first. Point an A record at `<SERVER_IP>`, then run:
 
 ```bash
 sudo apt install -y certbot python3-certbot-nginx
@@ -211,7 +211,7 @@ The last command updates `PUBLIC_URL` and `CORS_ORIGINS` and rebuilds the fronte
 **Redeploy after a push.** The script does `git pull --ff-only`, reinstalls, rebuilds and reloads:
 
 ```bash
-sudo bash ~/server-setup.sh backend      # or: frontend
+sudo PUBLIC_HOST=roimantra.com bash ~/server-setup.sh backend      # or: frontend
 ```
 
 **Logs and status:** `pm2 ls`, `pm2 logs roi-backend --lines 100`, `pm2 monit`, and `sudo tail -f /var/log/nginx/error.log`.
@@ -248,7 +248,7 @@ That `sudo -u postgres` call needs passwordless sudo for `pg_dump`. Alternativel
 
 ```bash
 # Backend. The server has no GitHub credentials for the private repo, so ship a bundle from a dev machine:
-#   (dev) git -C Roi-BackEnd-Web-main bundle create roi-backend.bundle main && scp -P $SSH_PORT roi-backend.bundle $DEPLOY_USER@103.25.128.182:
+#   (dev) git -C Roi-BackEnd-Web-main bundle create roi-backend.bundle main && scp -P $SSH_PORT roi-backend.bundle $DEPLOY_USER@<SERVER_IP>:
 cd ~/apps/roi-backend
 cp .tmp/data.db .tmp/backups/data-$(date +%F-%H%M).db
 git fetch ~/roi-backend.bundle main:refs/remotes/origin/main && git reset --hard origin/main
