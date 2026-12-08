@@ -1,22 +1,24 @@
 /**
  * POST /contact/submit - contact-form leads from the Contact page and the
  * blog post sidebar. Saves the lead in Strapi (Contact Form Submissions),
- * then emails it (lib/contactLead.js).
+ * emails it (lib/contactLead.js) and creates a Lead in Zoho CRM (lib/zohoCrm.js).
+ * Zoho is best-effort: a Zoho failure is logged and never fails the response.
  *
  * Not under /api: in production Nginx sends every /api/* request to Strapi,
  * so a Next.js route there would never be reached.
  *
- * Body (JSON): name (required), email and/or phone (one required), message,
+ * Body (JSON): name (required), email and/or phone (one required), company, message,
  * budget, service, source (page the form was sent from), website (spam trap,
  * must be empty).
  *
  * 200 { success: true }        lead saved and/or emailed
  * 400 { success: false, errors } invalid input
  * 429                           too many submissions from one IP
- * 500 { success: false }       neither saved nor emailed
+ * 500 { success: false }       not saved, emailed or sent to Zoho
  */
 import { NextResponse } from 'next/server';
 import { validateLead, saveLeadToStrapi, sendLeadEmail, isMailConfigured } from '../../../lib/contactLead';
+import { pushLeadToZoho, isZohoConfigured } from '../../../lib/zohoCrm';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,7 +63,16 @@ export async function POST(request) {
   const { lead, errors } = validateLead(body);
   if (errors) return NextResponse.json({ success: false, errors }, { status: 400 });
 
-  // Save first, then email; the lead counts as received if either works.
+  // Zoho runs alongside the Strapi save and email; it never fails the request.
+  const zoho = isZohoConfigured()
+    ? pushLeadToZoho(lead).then(
+        (id) => (console.info('[contact] lead created in Zoho CRM:', id), true),
+        (err) => (console.error('[contact] could not push lead to Zoho CRM:', err instanceof Error ? err.message : err), false)
+      )
+    : (console.warn('[contact] ZOHO_CLIENT_ID / ZOHO_CLIENT_SECRET / ZOHO_REFRESH_TOKEN not set; lead not sent to Zoho.'),
+      Promise.resolve(false));
+
+  // Save first, then email; the lead counts as received if any of the three works.
   let saved = false;
   let emailed = false;
   try {
@@ -81,6 +92,8 @@ export async function POST(request) {
     console.warn('[contact] EMAIL_USER / EMAIL_PASS / MAIL_RECEIVER not set; lead not emailed.');
   }
 
-  if (!saved && !emailed) return NextResponse.json({ success: false }, { status: 500 });
+  const inZoho = await zoho;
+
+  if (!saved && !emailed && !inZoho) return NextResponse.json({ success: false }, { status: 500 });
   return NextResponse.json({ success: true });
 }
