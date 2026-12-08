@@ -9,11 +9,11 @@ non-negotiables:
 - **Production only.** `www.roimantra.com` is live and has no separate staging
   server — **get explicit confirmation before deploying.** Never `pm2 delete` /
   `pm2 kill`; use `pm2 restart` / `reload`.
-- **Server:** `ssh -p 5726 MLSJDLW@103.25.128.182` (SSH key preferred). **Never
-  store the SSH password in a tracked file** — it was shared in plaintext and
-  should be rotated. Local-only secrets go in a gitignored `.env.deploy.local`.
-- **Different project ≠ Unimrkt.** Unimrkt Research runs on `103.25.130.61`
-  (`stagingunimrkt`, PM2 `unimrkt-*`). Never mix the two servers.
+- **Server:** `ssh -p <SSH_PORT> <SSH_USER>@<SERVER_IP>` (SSH key only). Real host,
+  port and user live only in the gitignored `.env.deploy.local` — **never put
+  server details or credentials in a tracked file** (this repo is public).
+- **Different project ≠ Unimrkt.** Unimrkt Research runs on `<UNIMRKT_SERVER_IP>`
+  (`<UNIMRKT_SSH_USER>`, PM2 `unimrkt-*`). Never mix the two servers.
 - **Before any `git add`/`commit`:** run `git status` / `git diff`, stage only
   intended files, and verify `.gitignore` blocks `.env*` (keep `.env.example`),
   `*.pem`/`*.key`/`*.ppk`/`credentials*.json`, `*.db`/`*.sql`/`*.sqlite`,

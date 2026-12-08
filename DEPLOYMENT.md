@@ -11,7 +11,7 @@
 > `pm2 delete` / `pm2 kill` a process (use `restart` / `reload`).
 >
 > 🚫 **Not this project:** Unimrkt Research is a *different* system on a
-> *different* server (`103.25.130.61`, user `stagingunimrkt`, PM2 `unimrkt-*`).
+> *different* server (`<UNIMRKT_SERVER_IP>`, user `<UNIMRKT_SSH_USER>`, PM2 `unimrkt-*`).
 > Never run ROI commands there or vice-versa.
 
 ---
@@ -27,7 +27,7 @@
   the pull). A local build is only for pre-deploy verification, and it needs a
   reachable Strapi (the frontend pre-renders pages from the CMS at build time).
 - The **real site is `https://www.roimantra.com`**. The bare IP
-  `http://103.25.128.182/` serves the AlmaLinux default test page — **not** the
+  `http://<SERVER_IP>/` serves the AlmaLinux default test page — **not** the
   site. Always verify against the domain.
 
 ## 2. Server, Directories & Processes
@@ -35,14 +35,17 @@
 **SSH** (AlmaLinux 9):
 
 ```bash
-ssh -p 5726 MLSJDLW@103.25.128.182
+ssh -p <SSH_PORT> <SSH_USER>@<SERVER_IP>
 ```
 
 | Field | Value |
 | --- | --- |
-| Host / Port | `103.25.128.182` / `5726` |
-| User | `MLSJDLW` |
-| Auth | SSH key preferred. A password was shared in plaintext earlier — **treat it as compromised, rotate it, and never put it in a tracked file.** |
+| Host / Port | `<SERVER_IP>` / `<SSH_PORT>` |
+| User | `<SSH_USER>` |
+| Auth | SSH key only. **Never put credentials in a tracked file.** |
+
+Real values for `<SERVER_IP>`, `<SSH_PORT>` and `<SSH_USER>` live only in the
+gitignored `.env.deploy.local` (§3) — this repo is public.
 
 | App | Path | PM2 process | Port | Branch |
 | --- | --- | --- | --- | --- |
@@ -90,13 +93,13 @@ Before **any** `git add` / `commit`:
 git push origin main
 # Backend (private repo, server has no GitHub creds): ship a bundle
 git -C backend bundle create roi-backend.bundle main
-scp -P 5726 roi-backend.bundle MLSJDLW@103.25.128.182:~/
+scp -P <SSH_PORT> roi-backend.bundle <SSH_USER>@<SERVER_IP>:~/
 ```
 
 **2 — Server: mandatory timestamped backup (before any pull/migration)**
 
 ```bash
-ssh -p 5726 MLSJDLW@103.25.128.182
+ssh -p <SSH_PORT> <SSH_USER>@<SERVER_IP>
 cd ~/apps/roi-backend
 cp .tmp/data.db .tmp/backups/data-$(date +%F-%H%M).db      # DB snapshot
 tar -czf ~/backups/uploads-$(date +%F-%H%M).tgz public/uploads  # uploads (optional)
@@ -156,7 +159,7 @@ page in a browser.
 ## 7. Rollback
 
 ```bash
-ssh -p 5726 MLSJDLW@103.25.128.182
+ssh -p <SSH_PORT> <SSH_USER>@<SERVER_IP>
 # Backend: restore DB + previous code
 cd ~/apps/roi-backend
 cp .tmp/backups/data-<TIMESTAMP>.db .tmp/data.db
