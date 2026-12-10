@@ -153,6 +153,45 @@ export async function getCaseStudies(): Promise<unknown[]> {
   return (await strapiGet<unknown[]>(`/api/case-studies?${query}`)) ?? [];
 }
 
+/**
+ * Recent published, active blog posts for /llms-full.txt: title, URL parts,
+ * dates, summary, body (for its section headings) and FAQs. Raw core REST
+ * entries, newest Date first.
+ */
+export async function getRecentBlogPostsForLlms(limit = 30): Promise<unknown[]> {
+  const query = new URLSearchParams({
+    'filters[isActive][$eq]': 'true',
+    'sort[0]': 'date:desc',
+    'sort[1]': 'publishedAt:desc',
+    'pagination[pageSize]': String(Math.min(Math.max(limit, 1), 100)),
+    'fields[0]': 'title',
+    'fields[1]': 'slug',
+    'fields[2]': 'date',
+    'fields[3]': 'updatedAt',
+    'fields[4]': 'excerpt',
+    'fields[5]': 'content',
+    'populate[faqs]': 'true',
+    'populate[seo][fields][0]': 'metaDescription',
+    'populate[blog_category][fields][0]': 'name',
+  });
+  return (await strapiGet<unknown[]>(`/api/blog-posts?${query}`)) ?? [];
+}
+
+/** Every published case study with its story and results, for /llms-full.txt (raw core REST). */
+export async function getCaseStudiesForLlms(): Promise<unknown[]> {
+  const query = new URLSearchParams({
+    'filters[isActive][$eq]': 'true',
+    'sort[0]': 'sortOrder:asc',
+    'sort[1]': 'id:asc',
+    'pagination[pageSize]': '100',
+    'populate[cardMetrics]': 'true',
+    'populate[impactMetrics]': 'true',
+    'populate[strategicObjectives]': 'true',
+    'populate[servicesList]': 'true',
+  });
+  return (await strapiGet<unknown[]>(`/api/case-studies?${query}`)) ?? [];
+}
+
 export interface SitemapEntry {
   slug: string;
   updatedAt: string | null;

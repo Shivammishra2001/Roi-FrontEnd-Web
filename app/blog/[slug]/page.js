@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
-import { getBlogPost, getBlogDetailSettings } from "../../../lib/strapi";
+import { getBlogPost, getBlogDetailSettings, getSitemapEntries } from "../../../lib/strapi";
+import { blogPostingJsonLd } from "../../../lib/structuredData";
 import { cleanFaqs, faqPageJsonLd, jsonLdString } from "../../../lib/faq";
 import "@/public/styles/Blog.css";
 
@@ -49,9 +50,16 @@ export default async function BlogDetailPage({ params }) {
   const faqs = cleanFaqs(currentBlog.faqs);
   // FAQPage JSON-LD only when the post has at least one complete FAQ.
   const faqJsonLd = faqPageJsonLd(faqs);
+  // BlogPosting: dateModified from the post's last update (same cached list as the sitemap).
+  const entries = await getSitemapEntries('blog-posts').catch(() => null);
+  const updatedAt = entries?.find((e) => e.slug === currentBlog.slug)?.updatedAt ?? null;
+  const articleJsonLd = blogPostingJsonLd(currentBlog, { url: blogCanonical(currentBlog.slug || slug), dateModified: updatedAt });
 
   return (
     <main className="case-study-detail-page-wrapper">
+      {articleJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(articleJsonLd) }} />
+      )}
       {faqJsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faqJsonLd) }} />
       )}

@@ -28,5 +28,7 @@ export async function POST(request) {
     // Expire now (not stale-while-revalidate), so the very next visit is fresh.
     revalidateTag(STRAPI_CACHE_TAG, { expire: 0 });
     revalidatePath('/', 'layout');
+    // Route handlers are outside the layout tree: refresh the CMS-built text file too.
+    revalidatePath('/llms-full.txt');
     return NextResponse.json({ revalidated: true, now: Date.now() });
 }

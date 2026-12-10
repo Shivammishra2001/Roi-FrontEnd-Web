@@ -3,7 +3,9 @@ import { Anton, Inter, JetBrains_Mono } from 'next/font/google';
 import App from './App.js';
 import Header from '../components/Header/Header.jsx';
 import Footer from '../components/Footer/Footer.jsx';
-import { getGlobal } from '../lib/strapi';
+import { getGlobal, getPageBySlug } from '../lib/strapi';
+import { organizationGraph } from '../lib/structuredData';
+import { jsonLdString } from '../lib/faq';
 import '../public/styles/style.css';
 import '../public/styles/responsive.css';
 
@@ -31,7 +33,11 @@ export async function generateMetadata() {
 }
 
 export default async function RootLayout({ children }) {
-    const { navbar, footer, loader } = await getGlobal();
+    const global = await getGlobal();
+    const { navbar, footer, loader } = global;
+    // Contact page: offices/email for the Organization schema. Never let it break the layout.
+    const contactPage = await getPageBySlug('contact').catch(() => null);
+    const orgGraph = organizationGraph({ global, contactPage });
 
     return (
         <html lang="en" className={`${anton.variable} ${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
@@ -47,6 +53,8 @@ export default async function RootLayout({ children }) {
                 <noscript>
                     <link rel="stylesheet" href={FONT_AWESOME_CSS} />
                 </noscript>
+                {/* Sitewide entity graph (Organization + WebSite); pages reference it by @id. */}
+                <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(orgGraph) }} />
             </head>
             <body suppressHydrationWarning>
                 <App loader={loader}>

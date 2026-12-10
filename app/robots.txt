@@ -1,30 +1,40 @@
+# robots.txt for https://www.roimantra.com
+#
+# A crawler follows only the most specific group that names it, so the
+# private paths are repeated in every group.
+
+# All crawlers
 User-agent: *
 Allow: /
- 
-User-agent: ChatGPT-User
-Allow: /
-User-agent: GPTBot
-Allow: /
-User-agent: OpenAI-User
-Allow: /
-User-agent: ClaudeBot
-Allow: /
-User-agent: facebookexternalhit
-Allow: /
-User-agent: MetaAI
-Allow: /
-User-agent: PerplexityBot
-Allow: /
-User-agent: Google-Extended
-Allow: /
-User-agent: Bingbot
-Allow: /
-User-agent: CCBot
-Allow: /
- 
-Sitemap: https://www.roimantra.com/sitemap.xml
- 
 Disallow: /admin
 Disallow: /api/
 Disallow: /contact/submit
 Disallow: /thank-you
+Disallow: /revalidate
+
+# AI search, answer engines and LLM crawlers: explicitly welcome.
+# (Google-Extended and Applebot-Extended are opt-in tokens for Gemini /
+# Apple Intelligence; they do not crawl on their own.)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Applebot
+User-agent: Bingbot
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: facebookexternalhit
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /contact/submit
+Disallow: /thank-you
+Disallow: /revalidate
+
+Sitemap: https://www.roimantra.com/sitemap.xml
