@@ -8,10 +8,13 @@ import { notFound } from "next/navigation";
 // when Strapi content is saved or published (app/revalidate/route.js).
 export const revalidate = 3600;
 
+const SITE_URL = (process.env.SITE_URL || 'https://www.roimantra.com').replace(/\/+$/, '');
+
 export async function generateMetadata() {
     const data = await getPageBySlug("blog");
     if (!data) notFound(); // unpublished or "Page Live" switched off
-    return constructMetadata(data.seo);
+    // Self-referencing canonical, without any query string the visitor arrived with.
+    return { ...constructMetadata(data.seo), alternates: { canonical: `${SITE_URL}/blog` } };
 }
 
 export default async function BlogPage() {

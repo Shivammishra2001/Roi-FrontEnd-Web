@@ -15,6 +15,9 @@ export const revalidate = 3600;
 
 const SITE_URL = (process.env.SITE_URL || 'https://www.roimantra.com').replace(/\/+$/, '');
 
+/** https://www.roimantra.com/blog/<slug>: no query, no trailing slash (the site's URL style). */
+const blogCanonical = (slug) => `${SITE_URL}/blog/${encodeURIComponent(String(slug).trim().replace(/^\/+|\/+$/g, ''))}`;
+
 export function generateStaticParams() {
     return [];
 }
@@ -27,6 +30,9 @@ export async function generateMetadata({ params }) {
   const { post } = detail;
   return {
     title: post.seo?.metaTitle || `${post.title}${settings.metaTitleSuffix || ''}`,
+    // Self-referencing canonical: always the clean post URL, whatever query
+    // string (utm_*, fbclid...) or trailing slash the visitor arrived with.
+    alternates: { canonical: blogCanonical(post.slug || slug) },
     description: post.seo?.metaDescription || post.excerpt || post.content?.replace(/<[^>]*>?/gm, '').slice(0, 160),
     ...(post.seo?.keywords?.trim() ? { keywords: post.seo.keywords.trim() } : {}),
   };
