@@ -47,7 +47,8 @@ export default async function BlogDetailPage({ params }) {
   const { post: currentBlog, related: relatedBlogs } = detail;
   // FAQs (Strapi "faqs"): accordion under the article + FAQPage structured data.
   const faqs = cleanFaqs(currentBlog.faqs);
-  const faqJsonLd = faqPageJsonLd(faqs, `${SITE_URL}/blog/${encodeURIComponent(slug)}`);
+  // FAQPage JSON-LD only when the post has at least one complete FAQ.
+  const faqJsonLd = faqPageJsonLd(faqs);
 
   return (
     <main className="case-study-detail-page-wrapper">
