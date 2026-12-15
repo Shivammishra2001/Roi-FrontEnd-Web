@@ -30,5 +30,7 @@ export async function POST(request) {
     revalidatePath('/', 'layout');
     // Route handlers are outside the layout tree: refresh the CMS-built text file too.
     revalidatePath('/llms-full.txt');
+    // ...and the sitemap, so a newly published dynamic page is listed at once.
+    revalidatePath('/sitemap.xml');
     return NextResponse.json({ revalidated: true, now: Date.now() });
 }

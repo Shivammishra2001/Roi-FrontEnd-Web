@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { text, list } from "@/lib/cms";
+import { useBuiltInCopy } from "../BuiltInCopy";
 
 const DEFAULT_STEPS = [
   {
@@ -35,7 +36,8 @@ const DEFAULT_STEPS = [
 // Strapi `sections.discovery-how-it-works`; blank fields fall back to the built-in copy.
 export default function HowItWorksPage({ eyebrow, heading, steps, resultText, resultHighlight }) {
   const sectionRef = useRef(null);
-  const stepsData = list(steps, DEFAULT_STEPS);
+    const fb = useBuiltInCopy();
+  const stepsData = list(steps, fb(DEFAULT_STEPS));
   const stepCount = stepsData.length;
 
   const [currentStep, setCurrentStep] = useState(0);
@@ -161,7 +163,7 @@ export default function HowItWorksPage({ eyebrow, heading, steps, resultText, re
             <div className="discovery-how-intro">
               <div className="case-kicker discovery-how-label"><span className="arr"><i className="fa fa-long-arrow-right" aria-hidden="true"></i></span>   {text(eyebrow, "How It Works")}</div>
               <h2 className="discovery-how-heading">
-                {text(heading, "Five layers. One connected system.")}
+                {text(heading, fb("Five layers. One connected system."))}
               </h2>
               <div className="discovery-how-progress" id="discoveryHowProgress" >
                 {stepsData.map(
@@ -185,9 +187,9 @@ export default function HowItWorksPage({ eyebrow, heading, steps, resultText, re
                     : ""
                 }`}
               >
-                {text(resultText, "Then back to outcomes.")}{" "}
+                {text(resultText, fb("Then back to outcomes."))}{" "}
                 <span>
-                  {text(resultHighlight, "Measure. Learn. Compound.")}
+                  {text(resultHighlight, fb("Measure. Learn. Compound."))}
                 </span>
               </p>
 

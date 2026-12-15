@@ -310,6 +310,11 @@ export interface PageData {
   slug: string;
   /** "Page Live" switch in Strapi; a switched-off page 404s (Strapi never returns it). */
   isActive?: boolean;
+  /** Page Template: discovery / service / landing pages are served at /<slug> (lib/dynamicPages.js). */
+  template?: 'standard' | 'discovery' | 'service' | 'landing' | string;
+  /** Complete FAQs only (question + answer); empty when the page has none. */
+  faqs?: Array<{ question: string; answer: string }>;
+  updatedAt?: string | null;
   seo: Seo | null;
   sections: Section[];
   heroBadge: string | null;

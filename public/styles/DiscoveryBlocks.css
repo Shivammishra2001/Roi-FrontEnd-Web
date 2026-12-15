@@ -1,0 +1,199 @@
+/*
+ * Extra blocks for Discovery-design pages (/organic-discovery and the
+ * dynamic /<slug> pages): Rich Content, Comparison Table and FAQs.
+ * Same tokens as the Discovery sections in style.css: cream #f8f6f1,
+ * ink #191919, mute #7a7a7a, yellow #f5c24b, Anton headings, JetBrains Mono labels.
+ */
+
+.dpb-section {
+    width: 100%;
+    padding: 96px 0;
+    background: #f8f6f1;
+    color: #191919;
+    border-top: 1px solid rgba(26, 26, 26, 0.1);
+}
+.dpb-section.dpb-dark {
+    background: #1a1a1a;
+    color: #fff;
+    border-top-color: rgba(255, 255, 255, 0.1);
+}
+.dpb-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+}
+.dpb-heading {
+    margin: 0 0 40px;
+    font-family: var(--font-anton), Impact, sans-serif;
+    font-size: clamp(40px, 5vw, 84px);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    max-width: 18ch;
+}
+.dpb-lead {
+    max-width: 46rem;
+    margin: -16px 0 40px;
+    font-size: clamp(17px, 1.4vw, 20px);
+    line-height: 1.55;
+    color: #6b6b6b;
+}
+.dpb-dark .dpb-lead { color: #a3a3a3; }
+
+/* ---------------------------------------------------------------- Rich content */
+.dpb-rich {
+    max-width: 52rem;
+    font-size: clamp(17px, 1.3vw, 19px);
+    line-height: 1.7;
+}
+.dpb-rich > :first-child { margin-top: 0; }
+.dpb-rich > :last-child { margin-bottom: 0; }
+.dpb-rich p,
+.dpb-rich ul,
+.dpb-rich ol,
+.dpb-rich blockquote,
+.dpb-rich table { margin: 0 0 1.25em; }
+.dpb-rich h2,
+.dpb-rich h3,
+.dpb-rich h4 {
+    margin: 1.6em 0 0.6em;
+    font-family: var(--font-anton), Impact, sans-serif;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+}
+.dpb-rich h2 { font-size: clamp(30px, 3vw, 46px); }
+.dpb-rich h3 { font-size: clamp(24px, 2.2vw, 34px); }
+.dpb-rich h4 { font-size: clamp(20px, 1.6vw, 26px); }
+.dpb-rich ul,
+.dpb-rich ol { padding-left: 1.3em; }
+.dpb-rich li { margin: 0.35em 0; }
+.dpb-rich ul li::marker { color: #f5c24b; }
+.dpb-rich a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: #f5c24b;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+.dpb-rich a:hover { background: #f5c24b; color: #1a1a1a; }
+.dpb-rich blockquote {
+    padding-left: 1em;
+    border-left: 3px solid #f5c24b;
+    font-style: italic;
+}
+.dpb-rich img { max-width: 100%; height: auto; }
+.dpb-rich table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+.dpb-rich th,
+.dpb-rich td { padding: 10px 12px; border-top: 1px solid currentColor; text-align: left; vertical-align: top; }
+
+/* ---------------------------------------------------------------- Comparison table */
+.dpb-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.dpb-table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    border-bottom: 1px solid currentColor;
+}
+.dpb-table th,
+.dpb-table td {
+    padding: 20px 16px;
+    border-top: 1px solid currentColor;
+    text-align: left;
+    vertical-align: top;
+    font-size: clamp(15px, 1.15vw, 17px);
+    line-height: 1.45;
+}
+.dpb-table thead th {
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #7a7a7a;
+}
+.dpb-table tbody th {
+    font-family: var(--font-anton), Impact, sans-serif;
+    font-size: clamp(20px, 1.8vw, 28px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    width: 28%;
+}
+.dpb-table .dpb-col-hl {
+    background: #f5c24b;
+    color: #1a1a1a;
+}
+.dpb-table thead .dpb-col-hl { color: #1a1a1a; }
+.dpb-footnote {
+    margin: 20px 0 0;
+    font-size: 13px;
+    color: #7a7a7a;
+}
+
+/* ---------------------------------------------------------------- FAQs */
+.dpb-faq-list {
+    max-width: 64rem;
+    border-bottom: 1px solid #191919;
+}
+.dpb-faq-item { border-top: 1px solid #191919; }
+.dpb-faq-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 26px 4px;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-anton), Impact, sans-serif;
+    font-size: clamp(22px, 2.2vw, 34px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+}
+.dpb-faq-question::-webkit-details-marker { display: none; }
+.dpb-faq-question:hover { color: #000; }
+.dpb-faq-question:focus-visible { outline: 2px solid #f5c24b; outline-offset: 4px; }
+.dpb-faq-icon {
+    position: relative;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+}
+.dpb-faq-icon::before,
+.dpb-faq-icon::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.3s ease;
+}
+.dpb-faq-icon::after { transform: rotate(90deg); }
+.dpb-faq-item[open] .dpb-faq-icon::after { transform: rotate(0deg); }
+.dpb-faq-answer {
+    padding: 0 4px 28px;
+    max-width: 52rem;
+    font-size: clamp(16px, 1.25vw, 18px);
+    line-height: 1.65;
+    color: #4a4a4a;
+}
+.dpb-faq-answer p { margin: 0 0 1em; }
+.dpb-faq-answer p:last-child { margin-bottom: 0; }
+
+@media (max-width: 767px) {
+    .dpb-section { padding: 64px 0; }
+    .dpb-heading { margin-bottom: 28px; }
+    .dpb-table th,
+    .dpb-table td { padding: 14px 10px; }
+    .dpb-faq-question { padding: 20px 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dpb-faq-icon::before,
+    .dpb-faq-icon::after { transition: none; }
+}

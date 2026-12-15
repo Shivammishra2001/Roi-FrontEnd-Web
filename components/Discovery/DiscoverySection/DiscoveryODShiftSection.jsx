@@ -2,6 +2,7 @@
 
 import { useInView } from "@/hooks/useInView";
 import { text, list } from "@/lib/cms";
+import { useBuiltInCopy } from "../BuiltInCopy";
 import "@/public/styles/ODShift.css";
 
 const DEFAULT_ITEMS = [
@@ -14,13 +15,14 @@ const DEFAULT_ITEMS = [
 // Strapi `sections.discovery-shift`; blank fields fall back to the built-in copy.
 export default function ODShift({ eyebrow, heading, headingHighlight, listLabel, listItems, intro }) {
     const [ref, on] = useInView(0.15);
+    const fb = useBuiltInCopy();
 
-    const OUT = list(listItems, DEFAULT_ITEMS);
+    const OUT = list(listItems, fb(DEFAULT_ITEMS));
 
     // The highlighted word ("ecosystem.") lives in its own field. The CMS lead
     // line ends at "It's" and omits the article, so render "It's an ecosystem."
     // The reference breaks the line before "It's" (…anymore.<br>It's an …).
-    const lead = text(heading, "Organic isn't a channel anymore. It's").trim();
+    const lead = text(heading, fb("Organic isn't a channel anymore. It's")).trim();
     const withArticle = /it['’]s$/i.test(lead) ? `${lead} an` : lead;
     const headMatch = withArticle.match(/^(.*\.)\s+(it['’]s.*)$/i);
     const headLine1 = headMatch ? headMatch[1] : withArticle;
@@ -56,7 +58,7 @@ export default function ODShift({ eyebrow, heading, headingHighlight, listLabel,
                                     <>{headLine1}{" "}</>
                                 )}
                                 <span className="ODShift-mark">
-                                    {text(headingHighlight, "ecosystem.")}
+                                    {text(headingHighlight, fb("ecosystem."))}
                                 </span>
                             </h2>
                         </div>
@@ -64,7 +66,7 @@ export default function ODShift({ eyebrow, heading, headingHighlight, listLabel,
                         {/* Right: list + single caption */}
                         <div className="ODShift-content">
                             <div className="ODShift-list-label">
-                                {text(listLabel, "A buyer finds you through")}
+                                {text(listLabel, fb("A buyer finds you through"))}
                             </div>
 
                             <div className="ODShift-list">
@@ -88,7 +90,7 @@ export default function ODShift({ eyebrow, heading, headingHighlight, listLabel,
                             </div>
 
                             <p className="ODShift-caption">
-                                {text(intro, "In fragments, across platforms, before they ever type your name.")}
+                                {text(intro, fb("In fragments, across platforms, before they ever type your name."))}
                             </p>
                         </div>
                     </div>

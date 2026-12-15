@@ -1,6 +1,7 @@
 "use client";
 
 import { text, list } from "@/lib/cms";
+import { useBuiltInCopy } from "../BuiltInCopy";
 
 const DEFAULT_BUTTONS = [
     { label: "The Work", href: "#case-studies" },
@@ -9,6 +10,7 @@ const DEFAULT_BUTTONS = [
 
 // Strapi `sections.discovery-hero`; blank fields fall back to the built-in copy.
 export default function DiscoveryHeroSection({ badge, headingLine1, headingLine2, buttons, backgroundVideo }) {
+    const fb = useBuiltInCopy();
     return (
         <section className="office-section contact-hero-section">
             <video
@@ -35,13 +37,15 @@ export default function DiscoveryHeroSection({ badge, headingLine1, headingLine2
             <div className="srcn-container">
                 <div className="blog-hero-contnet-area" style={{ position: "relative", zIndex: 2 }}>
                     <div className="hero-small-subtitle contact-hero-badge">
-                        {text(badge, "Pillar 01 · Organic Discovery")}
+                        {text(badge, fb("Pillar 01 · Organic Discovery"))}
                     </div>
                     <h1 className="discovery-heading">
-                        {text(headingLine1, "One asset. Every surface.")}
-                        <span className="case-study-hero-line">
-                            {text(headingLine2, "Measured against the outcome.")}
-                        </span>
+                        {text(headingLine1, fb("One asset. Every surface."))}
+                        {text(headingLine2, fb("Measured against the outcome.")) && (
+                            <span className="case-study-hero-line">
+                                {text(headingLine2, fb("Measured against the outcome."))}
+                            </span>
+                        )}
 
                     </h1>
 
@@ -50,7 +54,7 @@ export default function DiscoveryHeroSection({ badge, headingLine1, headingLine2
                         className="hero-buttons discovery-row reveal-up is-in"
                         style={{ transitionDelay: "900ms" }}
                     >
-                        {list(buttons, DEFAULT_BUTTONS).map((button, index) => (
+                        {list(buttons, fb(DEFAULT_BUTTONS)).map((button, index) => (
                             <a
                                 key={index}
                                 href={button.href}

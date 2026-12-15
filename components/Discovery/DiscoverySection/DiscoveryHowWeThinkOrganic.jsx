@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { text, list } from "@/lib/cms";
+import { useBuiltInCopy } from "../BuiltInCopy";
 
 const DEFAULT_ITEMS = [
   {
@@ -41,7 +42,8 @@ const DEFAULT_ITEMS = [
 // Strapi `sections.discovery-principles`; blank fields fall back to the built-in copy.
 // Items reveal one after another, 120ms apart.
 export default function DiscoveryHowWeThinkOrganic({ eyebrow, items }) {
-  const organicItems = list(items, DEFAULT_ITEMS);
+    const fb = useBuiltInCopy();
+  const organicItems = list(items, fb(DEFAULT_ITEMS));
 
   useEffect(() => {
     const section = document.querySelector(".discovery-about-organic-section");
@@ -82,7 +84,7 @@ export default function DiscoveryHowWeThinkOrganic({ eyebrow, items }) {
       className="discovery-about-organic-section" id="discovery-about-organic">
       <div className="srcn-container">
         <div className="discovery-about-organic-container">
-          <div className=" discovery-how-label case-studies-eyebrow discovery-about-organic-eyebrow"><span className="arr"><i className="fa fa-long-arrow-right" aria-hidden="true"></i></span>{text(eyebrow, "How We Think About Organic")}</div>
+          <div className=" discovery-how-label case-studies-eyebrow discovery-about-organic-eyebrow"><span className="arr"><i className="fa fa-long-arrow-right" aria-hidden="true"></i></span>{text(eyebrow, fb("How We Think About Organic"))}</div>
           <div className="discovery-about-organic-grid">
             {organicItems.map((item, index) => (
               <div

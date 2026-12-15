@@ -1,10 +1,13 @@
-import { getSitemapEntries } from '../lib/strapi';
+import { getDynamicPageEntries, getSitemapEntries } from '../lib/strapi';
+import { DYNAMIC_TEMPLATES, RESERVED_SLUGS } from '../lib/dynamicPages';
 
 /**
  * /sitemap.xml, built from Strapi and cached (ISR); refreshed when Strapi
  * content changes, so a page or post that is published, unpublished or
  * switched off shows up (or drops out) on the next request.
  * Pages switched off in Strapi ("Page Live" / "Show on Website") are left out.
+ * Dynamic Discovery/Service/Landing pages (/<slug>, lib/dynamicPages.js) are
+ * included unless marked "Hide from search engines (noindex)".
  */
 export const revalidate = 3600;
 
@@ -34,10 +37,11 @@ const date = (value) => {
 const latest = (...dates) => dates.filter(Boolean).sort((a, b) => b - a)[0];
 
 export default async function sitemap() {
-    const [pages, posts, caseStudies] = await Promise.all([
+    const [pages, posts, caseStudies, dynamicPages] = await Promise.all([
         getSitemapEntries('pages'),
         getSitemapEntries('blog-posts'),
         getSitemapEntries('case-studies'),
+        getDynamicPageEntries(DYNAMIC_TEMPLATES),
     ]);
 
     const newest = (items) => latest(...(items || []).map((i) => date(i.updatedAt)));
@@ -64,5 +68,19 @@ export default async function sitemap() {
             priority: 0.7,
         }));
 
-    return [...pageEntries, ...detailEntries(posts, '/blog'), ...detailEntries(caseStudies, '/case-studies')];
+    const dynamicEntries = (dynamicPages || [])
+        .filter((p) => !p.noIndex && !PAGE_ROUTES[p.slug] && !RESERVED_SLUGS.has(p.slug))
+        .map((p) => ({
+            url: `${SITE_URL}/${encodeURIComponent(p.slug)}`,
+            lastModified: date(p.updatedAt),
+            changeFrequency: 'monthly',
+            priority: 0.8,
+        }));
+
+    return [
+        ...pageEntries,
+        ...dynamicEntries,
+        ...detailEntries(posts, '/blog'),
+        ...detailEntries(caseStudies, '/case-studies'),
+    ];
 }

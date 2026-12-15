@@ -1,6 +1,7 @@
 "use client";
 
 import WordRevealCta from "@/components/Cta/WordRevealCta";
+import { useBuiltInCopy } from "../BuiltInCopy";
 
 const DEFAULTS = {
     title: "Let's map your organic ecosystem.",
@@ -9,7 +10,10 @@ const DEFAULTS = {
     buttonHref: "/contact",
 };
 
-// Strapi `sections.cta-banner` on the Discovery page.
+// Strapi `sections.cta-banner` on the Discovery page (and the dynamic pages
+// built from its sections, which get no Organic fallback copy).
 export default function DiscoverydctaSection(props) {
-    return <WordRevealCta {...props} defaults={DEFAULTS} />;
+    const fb = useBuiltInCopy();
+    const defaults = fb(true) ? DEFAULTS : { buttonHref: "/contact", buttonLabel: "Start a conversation" };
+    return <WordRevealCta {...props} defaults={defaults} />;
 }

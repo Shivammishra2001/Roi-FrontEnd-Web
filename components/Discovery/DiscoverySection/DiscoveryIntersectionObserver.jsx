@@ -3,6 +3,7 @@
 
 import { useEffect } from "react";
 import { text, list, filled } from "@/lib/cms";
+import { useBuiltInCopy } from "../BuiltInCopy";
 
 const DEFAULT_SURFACES = [
   {
@@ -44,7 +45,8 @@ const DEFAULT_SURFACES = [
 
 // Strapi `sections.discovery-surfaces`; blank fields fall back to the built-in copy.
 export default function Surfaces({ eyebrow, heading, surfaces: cmsSurfaces, footerText, footerHighlight }) {
-  const surfaces = list(cmsSurfaces, DEFAULT_SURFACES);
+    const fb = useBuiltInCopy();
+  const surfaces = list(cmsSurfaces, fb(DEFAULT_SURFACES));
 
   useEffect(() => {
     const section = document.querySelector("#od-surfaces");
@@ -122,7 +124,7 @@ export default function Surfaces({ eyebrow, heading, surfaces: cmsSurfaces, foot
         <div className="od-surfaces-container">
            <div className=" discovery-how-label"><span className="arr"><i className="fa fa-long-arrow-right" aria-hidden="true"></i></span> {text(eyebrow, "The Surfaces")}</div>
           <h2 className="od-surfaces-heading">
-            {text(heading, "Where organic discovery actually happens.")}
+            {text(heading, fb("Where organic discovery actually happens."))}
           </h2>
           <div className="od-surfaces-list">
 

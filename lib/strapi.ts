@@ -116,6 +116,9 @@ export async function getPageBySlug(slug: string): Promise<PageData | null> {
     data ?? {
       title: slug,
       slug,
+      template: 'standard',
+      faqs: [],
+      updatedAt: null,
       isActive: true,
       seo: null,
       sections: [],
@@ -218,6 +221,53 @@ export async function getSitemapEntries(collection: 'pages' | 'blog-posts' | 'ca
     if (!data) return page === 1 ? null : entries;
     // Entries saved before the switch existed (null) count as shown, as in Strapi.
     for (const e of data) if (e.slug && e.isActive !== false) entries.push({ slug: e.slug, updatedAt: e.updatedAt ?? null });
+    if (data.length < pageSize) return entries;
+  }
+}
+
+export interface DynamicPageEntry extends SitemapEntry {
+  title: string;
+  template: string;
+  noIndex: boolean;
+}
+
+/**
+ * Every published, live Pages entry served by the dynamic /<slug> route
+ * (Page Template discovery / service / landing), oldest first, for
+ * app/sitemap.js and /llms-full.txt. Returns [] (never throws for a 4xx)
+ * so the sitemap keeps its fixed pages if Strapi doesn't know the field
+ * yet; throws when Strapi is unreachable (the cached copy is kept).
+ */
+export async function getDynamicPageEntries(templates: readonly string[]): Promise<DynamicPageEntry[]> {
+  const entries: DynamicPageEntry[] = [];
+  const pageSize = 100;
+  for (let page = 1; ; page++) {
+    const query = new URLSearchParams({
+      'fields[0]': 'slug',
+      'fields[1]': 'title',
+      'fields[2]': 'template',
+      'fields[3]': 'isActive',
+      'fields[4]': 'updatedAt',
+      'populate[seo][fields][0]': 'noIndex',
+      'sort[0]': 'id:asc',
+      'pagination[page]': String(page),
+      'pagination[pageSize]': String(pageSize),
+    });
+    templates.forEach((t, i) => query.set(`filters[template][$in][${i}]`, t));
+    const data = await strapiGet<
+      Array<{ slug?: string; title?: string; template?: string; isActive?: boolean | null; updatedAt?: string; seo?: { noIndex?: boolean } | null }>
+    >(`/api/pages?${query}`);
+    if (!data) return entries;
+    for (const e of data) {
+      if (!e.slug || e.isActive === false || !e.template || !templates.includes(e.template)) continue;
+      entries.push({
+        slug: e.slug,
+        title: e.title ?? e.slug,
+        template: e.template,
+        updatedAt: e.updatedAt ?? null,
+        noIndex: e.seo?.noIndex === true,
+      });
+    }
     if (data.length < pageSize) return entries;
   }
 }

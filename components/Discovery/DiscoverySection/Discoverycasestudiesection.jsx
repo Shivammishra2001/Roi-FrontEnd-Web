@@ -3,6 +3,7 @@
 
 import { useEffect, useRef } from "react";
 import { text, list } from "@/lib/cms";
+import { useBuiltInCopy } from "../BuiltInCopy";
 
 
 const DEFAULT_CARDS = [
@@ -36,7 +37,8 @@ const DEFAULT_CARDS = [
 // Strapi `sections.discovery-work`; blank fields fall back to the built-in copy.
 export default function CaseStudiesPage({ eyebrow, heading, buttonLabel, buttonHref, cards }) {
     const sectionRef = useRef(null);
-    const caseStudies = list(cards, DEFAULT_CARDS);
+    const fb = useBuiltInCopy();
+    const caseStudies = list(cards, fb(DEFAULT_CARDS));
 
     useEffect(() => {
         const section = sectionRef.current;
@@ -87,7 +89,7 @@ export default function CaseStudiesPage({ eyebrow, heading, buttonLabel, buttonH
                             <div className=" discovery-how-label case-studies-eyebrow"><span className="arr"><i className="fa fa-long-arrow-right" aria-hidden="true"></i></span>  {text(eyebrow, "The Work")}</div>
 
                             <h2 className="case-studies-heading ">
-                                {heading ? heading : (
+                                {heading ? heading : !fb(true) ? null : (
                                     <>
                                         Brands we&apos;ve built
                                         <br className="desktop-break" /> organic
