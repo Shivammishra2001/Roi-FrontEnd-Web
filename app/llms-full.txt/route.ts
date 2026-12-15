@@ -4,15 +4,15 @@
  * and FAQs). Cached (ISR) for an hour and refreshed when Strapi content
  * changes (app/revalidate/route.js). Content: lib/llms.js.
  */
-import { getCaseStudiesForLlms, getDynamicPageEntries, getGlobal, getPageBySlug, getRecentBlogPostsForLlms } from '../../lib/strapi';
+import { getCaseStudiesForLlms, getDiscoveryPageBySlug, getDiscoveryPageEntries, getGlobal, getPageBySlug, getRecentBlogPostsForLlms } from '../../lib/strapi';
 import { llmsFullTxt } from '../../lib/llms';
-import { DYNAMIC_TEMPLATES, RESERVED_SLUGS } from '../../lib/dynamicPages';
+import { RESERVED_SLUGS } from '../../lib/dynamicPages';
 
-/** Full content of every live dynamic Discovery/Service/Landing page not hidden from search engines. */
+/** Full content of every other live Discovery page (/<slug>) not hidden from search engines; Organic Discovery is listed first, separately. */
 async function getDynamicPagesForLlms() {
-  const entries = (await getDynamicPageEntries(DYNAMIC_TEMPLATES)).filter((e) => !e.noIndex && !RESERVED_SLUGS.has(e.slug)).slice(0, 30);
-  const pages = await Promise.all(entries.map((e) => getPageBySlug(e.slug)));
-  return pages.filter((p) => p && p.slug && DYNAMIC_TEMPLATES.includes(p.template ?? ''));
+  const entries = (await getDiscoveryPageEntries()).filter((e) => !e.noIndex && !RESERVED_SLUGS.has(e.slug)).slice(0, 30);
+  const pages = await Promise.all(entries.map((e) => getDiscoveryPageBySlug(e.slug)));
+  return pages.filter((p) => p && p.slug && p.template === 'discovery');
 }
 
 export const revalidate = 3600;
@@ -22,7 +22,7 @@ export async function GET() {
   const [global, homePage, discoveryPage, dynamicPages, caseStudies, posts] = await Promise.all([
     getGlobal(),
     getPageBySlug('home'),
-    getPageBySlug('organic-discovery'),
+    getDiscoveryPageBySlug('organic-discovery'),
     getDynamicPagesForLlms(),
     getCaseStudiesForLlms(),
     getRecentBlogPostsForLlms(30),

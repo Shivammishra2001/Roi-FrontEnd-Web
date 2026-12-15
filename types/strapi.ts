@@ -310,7 +310,7 @@ export interface PageData {
   slug: string;
   /** "Page Live" switch in Strapi; a switched-off page 404s (Strapi never returns it). */
   isActive?: boolean;
-  /** Page Template: discovery / service / landing pages are served at /<slug> (lib/dynamicPages.js). */
+  /** Legacy Page Template field: "standard" for every Pages entry (Discovery pages have their own collection). */
   template?: 'standard' | 'discovery' | 'service' | 'landing' | string;
   /** Complete FAQs only (question + answer); empty when the page has none. */
   faqs?: Array<{ question: string; answer: string }>;
@@ -324,6 +324,23 @@ export interface PageData {
   stats: ContactStat[];
   nextStepsHeading: string | null;
   nextSteps: ContactNextStep[];
+}
+
+/**
+ * GET /api/discovery-pages/slug/:slug - one entry of the Strapi "Discovery"
+ * collection (/organic-discovery, /ai-discovery, /<slug>…). `template` is
+ * "discovery" for a real page and null for the stand-in returned while
+ * Strapi is unreachable.
+ */
+export interface DiscoveryPageData {
+  title: string;
+  slug: string;
+  template: 'discovery' | null;
+  isActive?: boolean;
+  faqs: Array<{ question: string; answer: string }>;
+  updatedAt: string | null;
+  seo: Seo | null;
+  sections: Section[];
 }
 
 /** Plain media file (bare Strapi `media` attributes, e.g. videos). */

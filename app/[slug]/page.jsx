@@ -1,12 +1,11 @@
 import { notFound } from 'next/navigation';
-import { getPageBySlug, constructMetadata } from '../../lib/strapi';
+import { getDiscoveryPageBySlug, constructMetadata } from '../../lib/strapi';
 import DiscoveryPage from '../../components/Discovery/DiscoveryPage';
-import { isDynamicTemplate, pageUrl, RESERVED_SLUGS } from '../../lib/dynamicPages';
+import { pageUrl, RESERVED_SLUGS } from '../../lib/dynamicPages';
 
 /**
- * /<slug>: any published Strapi Pages entry whose Page Template is
- * discovery, service or landing (lib/dynamicPages.js), e.g. /ai-discovery,
- * /paid-discovery. Built on first request and cached (ISR); Strapi calls
+ * /<slug>: any published, live entry of the Strapi "Discovery" collection
+ * (lib/dynamicPages.js), e.g. /ai-discovery, /paid-discovery. Built on first request and cached (ISR); Strapi calls
  * /revalidate on every save/publish, so a new page is live immediately.
  * Fixed routes (/blog, /contact, /organic-discovery…) always win over this one.
  */
@@ -20,10 +19,10 @@ export function generateStaticParams() {
 
 async function loadPage(slug) {
     if (!slug || RESERVED_SLUGS.has(slug) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null;
-    const page = await getPageBySlug(slug);
-    // Unpublished / "Page Live" off -> null; standard pages (home, blog…) and
-    // the empty stand-in returned while Strapi is unreachable have no dynamic template.
-    return page && isDynamicTemplate(page.template) ? page : null;
+    const page = await getDiscoveryPageBySlug(slug);
+    // Unpublished / "Page Live" off -> null; the empty stand-in returned while
+    // Strapi is unreachable has no template (-> 404, not a blank page).
+    return page && page.template === 'discovery' ? page : null;
 }
 
 export async function generateMetadata({ params }) {

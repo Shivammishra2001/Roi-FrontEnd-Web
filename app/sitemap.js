@@ -1,13 +1,13 @@
-import { getDynamicPageEntries, getSitemapEntries } from '../lib/strapi';
-import { DYNAMIC_TEMPLATES, RESERVED_SLUGS } from '../lib/dynamicPages';
+import { getDiscoveryPageEntries, getSitemapEntries } from '../lib/strapi';
+import { SITE_ROUTES } from '../lib/dynamicPages';
 
 /**
  * /sitemap.xml, built from Strapi and cached (ISR); refreshed when Strapi
  * content changes, so a page or post that is published, unpublished or
  * switched off shows up (or drops out) on the next request.
  * Pages switched off in Strapi ("Page Live" / "Show on Website") are left out.
- * Dynamic Discovery/Service/Landing pages (/<slug>, lib/dynamicPages.js) are
- * included unless marked "Hide from search engines (noindex)".
+ * Discovery pages (/organic-discovery and every /<slug>, Strapi collection
+ * "Discovery", lib/dynamicPages.js) are included unless marked noindex.
  */
 export const revalidate = 3600;
 
@@ -20,7 +20,6 @@ const PAGE_ROUTES = {
     blog: { path: '/blog', priority: 0.9, changeFrequency: 'daily' },
     'case-studies': { path: '/case-studies', priority: 0.9, changeFrequency: 'weekly' },
     contact: { path: '/contact', priority: 0.8, changeFrequency: 'monthly' },
-    'organic-discovery': { path: '/organic-discovery', priority: 0.8, changeFrequency: 'monthly' },
     'privacy-policy': { path: '/privacy-policy', priority: 0.3, changeFrequency: 'yearly' },
     'terms-and-conditions': { path: '/terms-and-conditions', priority: 0.3, changeFrequency: 'yearly' },
 };
@@ -41,7 +40,7 @@ export default async function sitemap() {
         getSitemapEntries('pages'),
         getSitemapEntries('blog-posts'),
         getSitemapEntries('case-studies'),
-        getDynamicPageEntries(DYNAMIC_TEMPLATES),
+        getDiscoveryPageEntries(),
     ]);
 
     const newest = (items) => latest(...(items || []).map((i) => date(i.updatedAt)));
@@ -69,7 +68,7 @@ export default async function sitemap() {
         }));
 
     const dynamicEntries = (dynamicPages || [])
-        .filter((p) => !p.noIndex && !PAGE_ROUTES[p.slug] && !RESERVED_SLUGS.has(p.slug))
+        .filter((p) => !p.noIndex && !PAGE_ROUTES[p.slug] && !SITE_ROUTES.has(p.slug))
         .map((p) => ({
             url: `${SITE_URL}/${encodeURIComponent(p.slug)}`,
             lastModified: date(p.updatedAt),

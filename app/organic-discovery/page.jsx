@@ -1,4 +1,4 @@
-import { getPageBySlug, constructMetadata } from '../../lib/strapi';
+import { getDiscoveryPageBySlug, constructMetadata } from '../../lib/strapi';
 import Discovery from '../../components/Discovery/Discovery';
 import DiscoveryPage from '../../components/Discovery/DiscoveryPage';
 import { notFound } from 'next/navigation';
@@ -16,7 +16,7 @@ const FALLBACK_METADATA = {
 };
 
 export async function generateMetadata() {
-  const data = await getPageBySlug('organic-discovery');
+  const data = await getDiscoveryPageBySlug('organic-discovery'); // Strapi -> Discovery
   if (!data) notFound(); // unpublished or "Page Live" switched off
   // Self-referencing canonical, like every dynamic /<slug> page.
   return { ...(data.seo ? constructMetadata(data.seo) : FALLBACK_METADATA), alternates: { canonical: URL } };
@@ -26,7 +26,7 @@ export async function generateMetadata() {
 // built-in Organic copy kept as the fallback for blank fields, and the
 // built-in layout when Strapi has no sections (or is unreachable).
 export default async function OrganicDiscoveryPage() {
-  const data = await getPageBySlug('organic-discovery');
+  const data = await getDiscoveryPageBySlug('organic-discovery');
   if (!data) notFound(); // unpublished or "Page Live" switched off
   const page = data.seo?.metaDescription ? data : { ...data, seo: { ...(data.seo ?? {}), metaDescription: FALLBACK_METADATA.description } };
 

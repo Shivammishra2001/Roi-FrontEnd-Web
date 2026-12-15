@@ -6,6 +6,7 @@ import type {
   CaseStudyDetailSettings,
   Global,
   PageData,
+  DiscoveryPageData,
   Seo,
 } from '../types/strapi';
 
@@ -133,6 +134,23 @@ export async function getPageBySlug(slug: string): Promise<PageData | null> {
   );
 }
 
+/**
+ * One Discovery page by slug (`GET /api/discovery-pages/slug/:slug`, Strapi
+ * collection "Discovery"): /organic-discovery and every /<slug> Discovery
+ * page. Same shape as getPageBySlug; `template` is always "discovery".
+ *
+ * Returns null when the page doesn't exist, isn't published, or has its
+ * "Page Live" switch off (Strapi 404s all three). If Strapi is unreachable
+ * it returns an empty stand-in with no template and no sections, so
+ * /organic-discovery shows its built-in layout and /<slug> pages 404
+ * instead of rendering blank.
+ */
+export async function getDiscoveryPageBySlug(slug: string): Promise<DiscoveryPageData | null> {
+  const data = await strapiGet<DiscoveryPageData>(`/api/discovery-pages/slug/${encodeURIComponent(slug)}`, { allow404: true, distinct404: true });
+  if (data === NOT_FOUND || data?.isActive === false) return null;
+  return data ?? { title: slug, slug, template: null, faqs: [], updatedAt: null, isActive: true, seo: null, sections: [] };
+}
+
 /** A published blog post + related posts, or null when the slug doesn't exist. */
 export async function getBlogPost(slug: string): Promise<BlogPostDetail | null> {
   const detail = await strapiGet<BlogPostDetail>(`/api/blog-posts/slug/${encodeURIComponent(slug)}`, { allow404: true });
@@ -225,48 +243,39 @@ export async function getSitemapEntries(collection: 'pages' | 'blog-posts' | 'ca
   }
 }
 
-export interface DynamicPageEntry extends SitemapEntry {
+export interface DiscoveryPageEntry extends SitemapEntry {
   title: string;
-  template: string;
   noIndex: boolean;
 }
 
 /**
- * Every published, live Pages entry served by the dynamic /<slug> route
- * (Page Template discovery / service / landing), oldest first, for
- * app/sitemap.js and /llms-full.txt. Returns [] (never throws for a 4xx)
- * so the sitemap keeps its fixed pages if Strapi doesn't know the field
- * yet; throws when Strapi is unreachable (the cached copy is kept).
+ * Every published, live Discovery page (Strapi collection "Discovery",
+ * `GET /api/discovery-pages`), oldest first, for app/sitemap.js and
+ * /llms-full.txt: slug, title, last update and the SEO noindex flag.
+ * Returns [] for a 4xx (the sitemap keeps its fixed pages); throws when
+ * Strapi is unreachable (the cached copy is kept).
  */
-export async function getDynamicPageEntries(templates: readonly string[]): Promise<DynamicPageEntry[]> {
-  const entries: DynamicPageEntry[] = [];
+export async function getDiscoveryPageEntries(): Promise<DiscoveryPageEntry[]> {
+  const entries: DiscoveryPageEntry[] = [];
   const pageSize = 100;
   for (let page = 1; ; page++) {
     const query = new URLSearchParams({
       'fields[0]': 'slug',
       'fields[1]': 'title',
-      'fields[2]': 'template',
-      'fields[3]': 'isActive',
-      'fields[4]': 'updatedAt',
+      'fields[2]': 'isActive',
+      'fields[3]': 'updatedAt',
       'populate[seo][fields][0]': 'noIndex',
       'sort[0]': 'id:asc',
       'pagination[page]': String(page),
       'pagination[pageSize]': String(pageSize),
     });
-    templates.forEach((t, i) => query.set(`filters[template][$in][${i}]`, t));
     const data = await strapiGet<
-      Array<{ slug?: string; title?: string; template?: string; isActive?: boolean | null; updatedAt?: string; seo?: { noIndex?: boolean } | null }>
-    >(`/api/pages?${query}`);
+      Array<{ slug?: string; title?: string; isActive?: boolean | null; updatedAt?: string; seo?: { noIndex?: boolean } | null }>
+    >(`/api/discovery-pages?${query}`);
     if (!data) return entries;
     for (const e of data) {
-      if (!e.slug || e.isActive === false || !e.template || !templates.includes(e.template)) continue;
-      entries.push({
-        slug: e.slug,
-        title: e.title ?? e.slug,
-        template: e.template,
-        updatedAt: e.updatedAt ?? null,
-        noIndex: e.seo?.noIndex === true,
-      });
+      if (!e.slug || e.isActive === false) continue;
+      entries.push({ slug: e.slug, title: e.title ?? e.slug, updatedAt: e.updatedAt ?? null, noIndex: e.seo?.noIndex === true });
     }
     if (data.length < pageSize) return entries;
   }
