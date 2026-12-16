@@ -7,6 +7,8 @@ const isDev = process.env.NODE_ENV !== 'production';
 //     Signals is on) *.g.doubleclick.net / www.google.com / www.google.co.in.
 //   - Strapi media is same-origin (/uploads is proxied by Nginx / the rewrite
 //     below); next/font is self-hosted at build time.
+//   - frame-src: YouTube (youtube-nocookie) + Instagram embeds for the Zivame
+//     case study's film lightbox.
 // 'unsafe-inline' in script-src is required: Next.js App Router streams
 // inline <script> payloads, plus the inline gtag and Font Awesome loaders.
 // Nonces would make every page dynamic and lose ISR caching.
@@ -34,7 +36,9 @@ const csp = [
         'https://www.google.co.in',
         ...(isDev ? ['ws:'] : []), // dev server hot reload
     ].join(' '),
-    "frame-src 'self'",
+    // Brand-film players on /case-studies/zivames-shopping-bag (YouTube
+    // privacy-enhanced embed + Instagram reel embed), opened on click only.
+    "frame-src 'self' https://www.youtube-nocookie.com https://www.instagram.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     // Not in dev: it would try to load http://localhost assets over https.
